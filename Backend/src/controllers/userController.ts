@@ -63,7 +63,7 @@ export const createUsers = async (req:any, res: any) => {
         console.log(error);
 
          res.status(500).json({
-        error: "Failed to fetch users",
+        error: "Failed to create users",
         });
     }
 }
