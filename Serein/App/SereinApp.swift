@@ -10,8 +10,12 @@ import SwiftUI
 @main
 struct SereinApp: App {
     var body: some Scene {
+        
+        @StateObject var authManager = AuthManeger()
+        
         WindowGroup {
             ContentView()
+                .environmentObject(authManager)
         }
     }
 }

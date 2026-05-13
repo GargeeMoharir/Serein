@@ -9,6 +9,7 @@ export const getUsers = async (req:any, res: any) => {
             select: {
                 id: true,
                 email: true,
+                username: true,
                 createdAt: true
             },
         });
@@ -24,9 +25,49 @@ export const getUsers = async (req:any, res: any) => {
     }
 }
 
+export const getCurrentUser = async(req:any, res: any) => {
+    try {
+        const userId = req.user.userId 
+
+        const currentUser = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+
+            select: {
+                id: true,
+                email: true,
+                username: true,
+                createdAt: true,
+            }
+        });
+
+        if(!currentUser) {
+            res.status(404).json({
+                error: "User not found"
+            })
+        }
+
+        res.json(currentUser)
+    }
+    catch(error) {
+        console.log(error)
+
+        res.status(500).json({
+            error: "Unable to fetch user"
+        })
+    }
+}
+
 export const createUsers = async (req:any, res: any) => {
     try {
         const {email, password} = req.body;
+
+        const baseUsername = email.split("@")[0];
+
+        const randomNumber = Math.floor(1000 + Math.random() * 9000);
+
+        const userName = `${baseUsername}_${randomNumber}`;
 
         if(!email || !password) {
             return res.status(400).json({
@@ -51,6 +92,7 @@ export const createUsers = async (req:any, res: any) => {
         const newUser = await prisma.user.create({
            data: {
             email,
+            username: userName,
             password: hashedPassword,
            },
         });

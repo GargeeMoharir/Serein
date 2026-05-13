@@ -105,3 +105,46 @@ export const updateGoal = async(req: any, res: any) => {
         })
     }
 };
+
+export const deleteGoal = async(req: any, res: any) => {
+    try {
+        const goalId = Number(req.params.id);
+
+        const userId = req.user.userId;
+
+        const existingGoal = await prisma.goal.findUnique({
+            where: {
+                id: goalId,
+            },
+        });
+
+        if(!existingGoal) {
+            return res.status(404).json({
+                error: "No goal found"
+            });
+        }
+
+        if(existingGoal.userId != userId) {
+            return res.status(403).json({
+                error: "Unauthorized access"
+            });
+        }
+
+        await prisma.goal.delete({
+            where: {
+                id: goalId,
+            }
+        });
+
+        res.status(200).json({
+            message: "Goal deleted successfully"
+        })
+    }
+    catch(error) {
+        console.log(error)
+
+        res.status(500).json({
+            error: "Unable to delete goal"
+        })
+    }
+}

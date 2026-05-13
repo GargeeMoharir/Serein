@@ -10,6 +10,8 @@ import SwiftUI
 struct ProfileView: View {
     @AppStorage("isAuthenticated") private var isAuthenticated: Bool = true
     
+    @EnvironmentObject var authManager: AuthManeger
+    
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -34,11 +36,11 @@ struct ProfileView: View {
                         }
                         
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Gargee Moharir")
+                            Text(authManager.currentUser?.username ?? "")
                                 .font(AppTypography.largeTitle)
                                 .foregroundStyle(Color.textPrimary)
                             
-                            Text("gargee@example.com")
+                            Text(authManager.currentUser?.email ?? "")
                                 .font(AppTypography.body)
                                 .foregroundStyle(Color.textSecondary)
                         }
@@ -98,6 +100,9 @@ struct ProfileView: View {
             .background(Color.appBackground)
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle("Profile")
+            .task {
+                await authManager.fetchCurrentUser()
+            }
         }
     }
     
