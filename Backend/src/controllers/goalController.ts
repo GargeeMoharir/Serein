@@ -1,3 +1,4 @@
+import { error } from "node:console";
 import prisma from "../prisma/client.js";
 
 export const createGoal = async(req:any, res:any) => {
@@ -56,3 +57,51 @@ export const getGoal = async(req:any, res: any) => {
         })
     }
 }
+
+export const updateGoal = async(req: any, res: any) => {
+    try {
+        const goalId = Number(req.params.id);
+
+        const userId = req.user.userId;
+
+        const {title, description} = req.body;
+
+        const existingGoal = await prisma.goal.findUnique({
+            where: {
+                id: goalId,
+            }
+        });
+
+        if(!existingGoal) {
+            return res.status(404).json ({
+                error: "Goal not found"
+            });
+        }
+
+        if(existingGoal!.userId != userId) {
+            return res.status(403).json ({
+                error: "Unauthorized access"
+            });
+        }
+
+        const updateGoal = await prisma.goal.update({
+            where: {
+                id: goalId,
+            },
+
+            data: {
+                title,
+                description
+            },
+        });
+
+        res.status(200).json(updateGoal)
+    }
+    catch(error) {
+        console.log(error);
+
+        res.status(500).json({
+            error: "Failed to update goal"
+        })
+    }
+};
