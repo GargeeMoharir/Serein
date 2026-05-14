@@ -12,6 +12,8 @@ final class AuthManeger: ObservableObject {
     
     @Published var currentUser: User?
     
+    @Published var goals: [Goal] = []
+    
     @Published var token: String? =
         UserDefaults.standard.string(
             forKey: "jwtToken"
@@ -121,5 +123,123 @@ final class AuthManeger: ObservableObject {
         if httpResponse.statusCode != 201 {
             throw URLError(.badServerResponse)
         }
+    }
+    
+    func createGoal(
+
+        title: String,
+        deadline: Date,
+        eneryBalance: String
+
+    ) async throws {
+
+        guard let token = token else {
+            return
+        }
+
+        guard let url = URL(
+            string: "http://localhost:3000/goals"
+        ) else {
+            return
+        }
+
+
+        var request = URLRequest(url: url)
+
+        request.httpMethod = "POST"
+
+        request.setValue(
+            "application/json",
+            forHTTPHeaderField: "Content-Type"
+        )
+
+        request.setValue(
+            "Bearer \(token)",
+            forHTTPHeaderField: "Authorization"
+        )
+
+
+        let body: [String: Any] = [
+
+            "title": title,
+
+            "deadline": ISO8601DateFormatter().string(
+                from: deadline
+            ),
+
+            "eneryBalance": eneryBalance
+
+        ]
+
+
+        request.httpBody = try JSONSerialization.data(
+            withJSONObject: body
+        )
+
+
+        let (_, response) = try await URLSession.shared.data(
+            for: request
+        )
+
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            return
+        }
+
+
+        if httpResponse.statusCode != 201 {
+
+            throw URLError(.badServerResponse)
+
+        }
+        
+        try await fetchGoals()
+
+    }
+    
+    func fetchGoals() async throws {
+
+        guard let token = token else {
+            return
+        }
+
+        guard let url = URL(
+            string: "http://localhost:3000/goals"
+        ) else {
+            return
+        }
+
+        var request = URLRequest(url: url)
+
+        request.httpMethod = "GET"
+
+        request.setValue(
+            "Bearer \(token)",
+            forHTTPHeaderField: "Authorization"
+        )
+
+
+        let (data, _) = try await URLSession.shared.data(
+            for: request
+        )
+
+
+        let decoder = JSONDecoder()
+
+        decoder.dateDecodingStrategy = .iso8601
+
+
+        let fetchedGoals = try decoder.decode(
+            [Goal].self,
+            from: data
+        )
+
+
+        await MainActor.run {
+
+            self.goals = fetchedGoals
+
+        }
+
     }
 }

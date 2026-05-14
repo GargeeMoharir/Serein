@@ -3,7 +3,7 @@ import prisma from "../prisma/client.js";
 
 export const createGoal = async(req:any, res:any) => {
     try {
-        const {title, description } = req.body;
+        const {title, eneryBalance, deadline } = req.body;
 
         if(!title) {
             res.status(400).json({
@@ -16,7 +16,8 @@ export const createGoal = async(req:any, res:any) => {
         const newGoal = await prisma.goal.create({
             data: {
                 title,
-                description,
+                eneryBalance,
+                deadline,
                 userId,
             },
         });
@@ -64,7 +65,7 @@ export const updateGoal = async(req: any, res: any) => {
 
         const userId = req.user.userId;
 
-        const {title, description} = req.body;
+        const {title, eneryBalance, deadline} = req.body;
 
         const existingGoal = await prisma.goal.findUnique({
             where: {
@@ -91,7 +92,8 @@ export const updateGoal = async(req: any, res: any) => {
 
             data: {
                 title,
-                description
+                eneryBalance,
+                deadline
             },
         });
 

@@ -13,6 +13,10 @@ struct AddGoalView: View {
     @State private var selectedEnergy = "Balanced"
     let energyOptions = ["Low", "Balanced", "High"]
     
+    @EnvironmentObject var authManager: AuthManeger
+    @Environment(\.dismiss) private var dismiss
+    
+    
     var body: some View {
         NavigationStack {
             Form {
@@ -44,7 +48,35 @@ struct AddGoalView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Save") {
-                        // Action
+
+                        Task {
+
+                            do {
+
+                                try await authManager.createGoal(
+
+                                    title: goalTitle,
+
+                                    deadline: deadline,
+
+                                    eneryBalance: selectedEnergy
+
+                                )
+
+                                await MainActor.run {
+
+                                    dismiss()
+
+                                }
+
+                            } catch {
+
+                                print(error)
+
+                            }
+
+                        }
+
                     }
                     .font(AppTypography.subheadline)
                     .foregroundStyle(Color.primaryPeach)

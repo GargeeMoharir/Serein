@@ -13,6 +13,8 @@ struct GoalsView: View {
     @State private var showingAddGoal = false
     let categories = ["All", "High Energy", "Low Energy", "Upcoming"]
     
+    @EnvironmentObject var authManager: AuthManeger
+    
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottomTrailing) {
@@ -49,38 +51,32 @@ struct GoalsView: View {
                         
                         // Goals List
                         VStack(spacing: AppSpacing.medium) {
-                            NavigationLink(destination: GoalDetailView()) {
-                                GoalCard(
-                                    title: "Launch Serein App",
-                                    deadline: "in 2 weeks",
-                                    energyImpact: "High Energy",
-                                    progress: 0.65,
-                                    icon: "rocket"
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
                             
-                            NavigationLink(destination: GoalDetailView()) {
-                                GoalCard(
-                                    title: "Read 10 Books",
-                                    deadline: "in 2 months",
-                                    energyImpact: "Low Energy",
-                                    progress: 0.30,
-                                    icon: "book.fill"
-                                )
+                            ForEach(authManager.goals) { goal in
+
+                                NavigationLink(destination: GoalDetailView()) {
+
+                                    GoalCard(
+
+                                        title: goal.title,
+
+                                        deadline: goal.deadline.formatted(
+                                            date: .abbreviated,
+                                            time: .omitted
+                                        ),
+
+                                        energyImpact: goal.eneryBalance,
+
+                                        progress: Double(goal.progress) / 100,
+
+                                        icon: "target"
+
+                                    )
+
+                                }
+                                .buttonStyle(PlainButtonStyle())
+
                             }
-                            .buttonStyle(PlainButtonStyle())
-                            
-                            NavigationLink(destination: GoalDetailView()) {
-                                GoalCard(
-                                    title: "Run 5k Marathon",
-                                    deadline: "in 1 week",
-                                    energyImpact: "High Energy",
-                                    progress: 0.90,
-                                    icon: "figure.run"
-                                )
-                            }
-                            .buttonStyle(PlainButtonStyle())
                         }
                         .padding(.bottom, 80) // Padding for FAB
                     }
@@ -100,6 +96,19 @@ struct GoalsView: View {
             .sheet(isPresented: $showingAddGoal) {
                 AddGoalView()
             }
+        }
+        .task {
+
+            do {
+
+                try await authManager.fetchGoals()
+
+            } catch {
+
+                print(error)
+
+            }
+
         }
     }
 }
