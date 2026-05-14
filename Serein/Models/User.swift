@@ -13,3 +13,9 @@ struct User: Codable {
     let username: String
     let createdAt: String
 }
+
+struct LoginResponse: Codable {
+    let message: String
+    let user: User
+    let token: String
+}

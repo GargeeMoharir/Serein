@@ -15,6 +15,7 @@ export const getUsers = async (req:any, res: any) => {
         });
         res.json(users);
     } 
+    
     catch (error) {
 
         console.log(error);

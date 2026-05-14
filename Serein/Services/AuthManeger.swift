@@ -21,6 +21,29 @@ final class AuthManeger: ObservableObject {
         return token != nil
     }
     
+    func saveToken(_ token: String) {
+
+        UserDefaults.standard.set(
+            token,
+            forKey: "jwtToken"
+        )
+
+        self.token = token
+
+    }
+    
+    func logout() {
+
+        UserDefaults.standard.removeObject(
+            forKey: "jwtToken"
+        )
+
+        self.token = nil
+
+        self.currentUser = nil
+
+    }
+    
     func fetchCurrentUser() async {
         
         guard let url = URL(string: "http://localhost:3000/users/me") else { return }
@@ -34,8 +57,6 @@ final class AuthManeger: ObservableObject {
             forHTTPHeaderField: "Authorization"
         )
         
-        print(request.allHTTPHeaderFields ?? [:])
-        
         do {
             let(data, _) = try await URLSession.shared.data(for: request)
             
@@ -47,6 +68,58 @@ final class AuthManeger: ObservableObject {
         }
         catch {
             print(error)
+        }
+    }
+    
+    func login(email: String, password: String) async throws {
+        guard let url = URL(string: "http://localhost:3000/users/login") else { return }
+        
+        var request = URLRequest(url: url)
+        
+        request.httpMethod = "POST"
+        
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        let body: [String: String] = [
+            "email": email,
+            "password": password
+        ]
+        
+        request.httpBody = try? JSONEncoder().encode(body)
+        
+        let (data, _) = try await URLSession.shared.data(for: request)
+        
+        let response = try JSONDecoder().decode(LoginResponse.self, from: data)
+        
+        DispatchQueue.main.async {
+            self.saveToken(response.token)
+            
+            self.currentUser = response.user
+        }
+    }
+    
+    func signup(email: String, password: String) async throws {
+        guard let url = URL(string: "http://localhost:3000/users") else { return }
+        
+        var request = URLRequest(url: url)
+        
+        request.httpMethod = "POST"
+        
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        let body: [String: String] = [
+            "email": email,
+            "password": password
+        ]
+        
+        request.httpBody = try? JSONEncoder().encode(body)
+        
+        let (_, response) = try await URLSession.shared.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else { return }
+
+        if httpResponse.statusCode != 201 {
+            throw URLError(.badServerResponse)
         }
     }
 }
