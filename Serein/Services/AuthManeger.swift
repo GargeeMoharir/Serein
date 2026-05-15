@@ -242,4 +242,119 @@ final class AuthManeger: ObservableObject {
         }
 
     }
+    
+    func deleteGoal(goalId: Int) async throws {
+
+        guard let token = token else {
+            return
+        }
+
+        guard let url = URL(
+            string: "http://localhost:3000/goals/\(goalId)"
+        ) else {
+            return
+        }
+
+        var request = URLRequest(url: url)
+
+        request.httpMethod = "DELETE"
+
+        request.setValue(
+            "Bearer \(token)",
+            forHTTPHeaderField: "Authorization"
+        )
+
+
+        let (_, response) = try await URLSession.shared.data(
+            for: request
+        )
+
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            return
+        }
+
+
+        if httpResponse.statusCode != 200 {
+
+            throw URLError(.badServerResponse)
+
+        }
+
+
+        try await fetchGoals()
+
+    }
+    
+    func updateGoal(
+
+        goalId: Int,
+
+        title: String,
+
+        deadline: Date,
+
+        energyBalance: String,
+
+    ) async throws {
+
+        guard let token = token else {
+            return
+        }
+
+        guard let url = URL(
+            string: "http://localhost:3000/goals/\(goalId)"
+        ) else {
+            return
+        }
+
+        var request = URLRequest(url: url)
+
+        request.httpMethod = "PATCH"
+
+        request.setValue(
+            "application/json",
+            forHTTPHeaderField: "Content-Type"
+        )
+
+        request.setValue(
+            "Bearer \(token)",
+            forHTTPHeaderField: "Authorization"
+        )
+
+        let body: [String: Any] = [
+
+            "title": title,
+
+            "deadline": ISO8601DateFormatter().string(
+                from: deadline
+            ),
+
+            "eneryBalance": energyBalance,
+
+//            "progress": progress
+
+        ]
+
+        request.httpBody = try JSONSerialization.data(
+            withJSONObject: body
+        )
+
+        let (_, response) = try await URLSession.shared.data(
+            for: request
+        )
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            return
+        }
+
+        if httpResponse.statusCode != 200 {
+
+            throw URLError(.badServerResponse)
+
+        }
+
+        try await fetchGoals()
+
+    }
 }
