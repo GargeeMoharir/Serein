@@ -8,20 +8,28 @@
 import SwiftUI
 
 struct GoalDetailView: View {
+    
+    let goal: Goal
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: AppSpacing.sectionSpacing) {
                 
                 // Header
                 VStack(alignment: .leading, spacing: AppSpacing.medium) {
-                    Text("Launch Serein App")
+                    Text(goal.title)
                         .font(AppTypography.largeTitle)
                         .foregroundStyle(Color.textPrimary)
                     
                     HStack(spacing: AppSpacing.small) {
                         Image(systemName: "calendar")
                             .foregroundStyle(Color.textSecondary)
-                        Text("Due in 2 weeks")
+                        Text( goal.deadline.formatted(
+                            
+                            date: .abbreviated,
+
+                            time: .omitted
+
+                        ))
                             .font(AppTypography.subheadline)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -34,10 +42,10 @@ struct GoalDetailView: View {
                             .font(AppTypography.heading)
                             .foregroundStyle(Color.textPrimary)
                         
-                        ProgressView(value: 0.65)
+                        ProgressView(value: Double(goal.progress)/100)
                             .tint(Color.primaryPeach)
                         
-                        Text("65% Complete")
+                        Text("\(goal.progress)% Complete")
                             .font(AppTypography.caption)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -78,7 +86,7 @@ struct GoalDetailView: View {
 }
 
 #Preview {
-    NavigationStack {
-        GoalDetailView()
-    }
+//    NavigationStack {
+//        GoalDetailView(goal: Goal(id: 1, title: "ABC", deadline: <#T##Date#>, eneryBalance: <#T##String#>, progress: <#T##Int#>, createdAt: <#T##Date#>))
+//    }
 }

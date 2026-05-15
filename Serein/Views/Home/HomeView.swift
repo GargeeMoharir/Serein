@@ -54,17 +54,17 @@ struct HomeView: View {
                     VStack(spacing: AppSpacing.medium) {
                         SectionHeader(title: "Today's Priorities")
                         
-                        DashboardCard {
-                            VStack(spacing: AppSpacing.medium) {
-                                NavigationLink(destination: GoalDetailView()) {
-                                    priorityRow(title: "Internship Preparation", subtitle: "Complete DSA revision")
-                                }
-                                
-                                NavigationLink(destination: GoalDetailView()) {
-                                    priorityRow(title: "Health", subtitle: "Evening walk & hydration")
-                                }
-                            }
-                        }
+//                        DashboardCard {
+//                            VStack(spacing: AppSpacing.medium) {
+//                                NavigationLink(destination: GoalDetailView(goal: )) {
+//                                    priorityRow(title: "Internship Preparation", subtitle: "Complete DSA revision")
+//                                }
+//                                
+//                                NavigationLink(destination: GoalDetailView()) {
+//                                    priorityRow(title: "Health", subtitle: "Evening walk & hydration")
+//                                }
+//                            }
+//                        }
                     }
                     
                     // MARK: - Routine Consistency

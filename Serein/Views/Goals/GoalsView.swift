@@ -15,10 +15,19 @@ struct GoalsView: View {
     @State private var goalToEdit: Goal?
     @State private var goalToDelete: Goal?
     
-    let categories = ["All", "High Energy", "Low Energy", "Upcoming"]
+    let categories = ["All", "High Energy", "Balanced", "Low Energy"]
     
     @EnvironmentObject var authManager: AuthManeger
     @Environment(\.dismiss) private var dismiss
+    
+    var filteredGoals: [Goal] {
+        if selectedCategory == "All" {
+            return authManager.goals
+        } else {
+            let filterValue = selectedCategory.replacingOccurrences(of: " Energy", with: "")
+            return authManager.goals.filter { $0.eneryBalance == filterValue }
+        }
+    }
     
     var body: some View {
         NavigationStack {
@@ -57,9 +66,9 @@ struct GoalsView: View {
                         // Goals List
                         VStack(spacing: AppSpacing.medium) {
                             
-                            ForEach(authManager.goals) { goal in
+                            ForEach(filteredGoals) { goal in
 
-                                NavigationLink(destination: GoalDetailView()) {
+                                NavigationLink(destination: GoalDetailView(goal: goal)) {
 
                                     GoalCard(
 
@@ -70,7 +79,7 @@ struct GoalsView: View {
                                             time: .omitted
                                         ),
 
-                                        energyImpact: goal.eneryBalance,
+                                        energyImpact: "\(goal.eneryBalance) Energy",
 
                                         progress: Double(goal.progress) / 100,
 
